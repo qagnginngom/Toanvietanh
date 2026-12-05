@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đấu Trường Tiểu Học 2026–2027 | Violympic &amp; IOE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-bg">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" id="btnHome" type="button" title="Về trang chủ">
+        <span class="brand-badge">🏆</span>
+        <div class="brand-text">
+          <span class="brand-title">Đấu Trường Tiểu Học</span>
+          <span class="brand-sub">Chuẩn GDPT 2018 • Năm học 2026–2027</span>
+        </div>
+      </button>
+
+      <div class="topbar-stats">
+        <div class="stat-pill stat-stars" title="Tổng số sao tích lũy">
+          <span>⭐</span>
+          <strong id="totalStars">0</strong>
+        </div>
+        <div class="stat-pill stat-streak" title="Chuỗi câu đúng cao nhất">
+          <span>🔥</span>
+          <strong id="bestStreak">0</strong>
+        </div>
+        <button class="btn-sound" id="btnSound" type="button" title="Bật/Tắt âm thanh">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: HOME / SUBJECT & GRADE SELECTOR -->
+    <section id="viewHome" class="view active">
+      <div class="hero-card">
+        <div class="hero-content">
+          <span class="hero-tag">📚 Chương trình Mới 2026–2027 (Lớp 1 → Lớp 5)</span>
+          <h1>Học mà chơi — Thi đấu như Violympic &amp; IOE!</h1>
+          <p>
+            Chọn lớp và môn học để chinh phục 4 vòng thi đấu:
+            <strong>Cặp đôi hoàn hảo</strong>, <strong>Sắp xếp thông minh</strong>,
+            <strong>Vượt chướng ngại vật</strong> và <strong>Đỉnh núi trí tuệ</strong>.
+          </p>
+        </div>
+        <div class="hero-mascot" aria-hidden="true">🦁</div>
+      </div>
+
+      <!-- Step 1: Select Grade -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>1. Chọn Khối Lớp của em</h2>
+          <span class="panel-hint">Kiến thức bám sát SGK GDPT 2018</span>
+        </div>
+        <div class="grade-grid" id="gradeGrid">
+          <button class="grade-btn active" data-grade="1" type="button">
+            <span class="grade-num">Lớp 1</span>
+            <span class="grade-desc">Làm quen &amp; Khám phá</span>
+          </button>
+          <button class="grade-btn" data-grade="2" type="button">
+            <span class="grade-num">Lớp 2</span>
+            <span class="grade-desc">Vững vàng nền tảng</span>
+          </button>
+          <button class="grade-btn" data-grade="3" type="button">
+            <span class="grade-num">Lớp 3</span>
+            <span class="grade-desc">Tăng tốc tư duy</span>
+          </button>
+          <button class="grade-btn" data-grade="4" type="button">
+            <span class="grade-num">Lớp 4</span>
+            <span class="grade-desc">Chinh phục thử thách</span>
+          </button>
+          <button class="grade-btn" data-grade="5" type="button">
+            <span class="grade-num">Lớp 5</span>
+            <span class="grade-desc">Bứt phá chuyển cấp</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Select Subject -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2>2. Chọn Môn Thi Đấu</h2>
+          <span class="panel-hint" id="selectedGradeLabel">Đang chọn: Lớp 1</span>
+        </div>
+        <div class="subject-grid">
+          <article class="subject-card subject-math" data-subject="math">
+            <div class="subject-icon">🧮</div>
+            <div class="subject-body">
+              <div class="subject-badge">Violympic Toán</div>
+              <h3>Môn Toán</h3>
+              <p id="descMath">Số học, phép tính, hình học &amp; giải toán có lời văn.</p>
+              <div class="subject-topics" id="topicsMath"></div>
+            </div>
+            <button class="btn-primary btn-subject" data-subject="math" type="button">
+              Vào thi Toán →
+            </button>
+          </article>
+
+          <article class="subject-card subject-viet" data-subject="vietnamese">
+            <div class="subject-icon">📖</div>
+            <div class="subject-body">
+              <div class="subject-badge">Trạng Nguyên Tiếng Việt</div>
+              <h3>Môn Tiếng Việt</h3>
+              <p id="descViet">Chính tả, từ vựng, luyện từ và câu, cảm thụ văn học.</p>
+              <div class="subject-topics" id="topicsViet"></div>
+            </div>
+            <button class="btn-primary btn-subject" data-subject="vietnamese" type="button">
+              Vào thi Tiếng Việt →
+            </button>
+          </article>
+
+          <article class="subject-card subject-eng" data-subject="english">
+            <div class="subject-icon">🇬🇧</div>
+            <div class="subject-body">
+              <div class="subject-badge">IOE Tiếng Anh</div>
+              <h3>Môn Tiếng Anh</h3>
+              <p id="descEng">Từ vựng, điền chữ cái, sắp xếp câu &amp; phát âm chuẩn.</p>
+              <div class="subject-topics" id="topicsEng"></div>
+            </div>
+            <button class="btn-primary btn-subject" data-subject="english" type="button">
+              Vào thi Tiếng Anh →
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ROUND / GAME MODE SELECTOR -->
+    <section id="viewRounds" class="view">
+      <div class="breadcrumb">
+        <button class="btn-back" id="btnBackToHome" type="button">← Chọn lại môn / lớp</button>
+        <div class="current-selection-pill" id="roundSelectionPill">Lớp 1 • Môn Toán</div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Chọn Vòng Thi (Mô phỏng Violympic &amp; IOE)</h2>
+          <span class="panel-hint">Mỗi lần thi lại sẽ bốc đề ngẫu nhiên mới!</span>
+        </div>
+
+        <div class="practice-mode-bar" id="practiceModeBar">
+          <span class="pm-label">Chế độ luyện tập:</span>
+          <button class="pm-btn active" data-pmode="exam" type="button">
+            🎯 Đề thi chuẩn (Ngẫu nhiên)
+          </button>
+          <button class="pm-btn" data-pmode="full" type="button">
+            🔥 Luyện tổng lực (Tất cả bài)
+          </button>
+        </div>
+
+        <div class="rounds-grid">
+          <div class="round-card" data-mode="matching">
+            <div class="round-num">Vòng 1</div>
+            <div class="round-icon">🧩</div>
+            <h3>Cặp Đôi Hoàn Hảo</h3>
+            <p id="roundDescMatching">Tìm và ghép các cặp thẻ tương ứng từ kho 12 cặp kiến thức.</p>
+            <div class="round-meta">
+              <span>⏱️ Tính giờ</span>
+              <span>🎯 100 điểm</span>
+            </div>
+            <button class="btn-primary btn-start-round" data-mode="matching" type="button">Bắt đầu Vòng 1</button>
+          </div>
+
+          <div class="round-card" data-mode="sorting">
+            <div class="round-num">Vòng 2</div>
+            <div class="round-icon">📶</div>
+            <h3 id="roundTitleSorting">Sắp Xếp Thông Minh</h3>
+            <p id="roundDescSorting">Sắp xếp các giá trị theo thứ tự tăng dần hoặc ghép câu hoàn chỉnh.</p>
+            <div class="round-meta">
+              <span>❤️ 3 lượt sai</span>
+              <span>🎯 100 điểm</span>
+            </div>
+            <button class="btn-primary btn-start-round" data-mode="sorting" type="button">Bắt đầu Vòng 2</button>
+          </div>
+
+          <div class="round-card" data-mode="fillblank">
+            <div class="round-num">Vòng 3</div>
+            <div class="round-icon">⛰️</div>
+            <h3>Vượt Chướng Ngại Vật</h3>
+            <p id="roundDescFill">Điền trực tiếp đáp án số, chữ cái hoặc từ còn thiếu vào ô trống.</p>
+            <div class="round-meta">
+              <span>✍️ 8–12 câu</span>
+              <span>🎯 100 điểm</span>
+            </div>
+            <button class="btn-primary btn-start-round" data-mode="fillblank" type="button">Bắt đầu Vòng 3</button>
+          </div>
+
+          <div class="round-card" data-mode="quiz">
+            <div class="round-num">Vòng 4</div>
+            <div class="round-icon">🏔️</div>
+            <h3>Đỉnh Núi Trí Tuệ</h3>
+            <p id="roundDescQuiz">Trắc nghiệm tổng hợp 4 lựa chọn với chuỗi combo nhân điểm.</p>
+            <div class="round-meta">
+              <span>🔥 8–12 câu</span>
+              <span>🎯 100 điểm</span>
+            </div>
+            <button class="btn-primary btn-start-round" data-mode="quiz" type="button">Bắt đầu Vòng 4</button>
+          </div>
+
+          <div class="round-card round-card-wide" data-mode="truefalse">
+            <div class="round-num">Vòng 5 • Mở rộng</div>
+            <div class="round-icon">⚡</div>
+            <h3>Đấu Trường Tốc Độ (Đúng hay Sai)</h3>
+            <p>Phán đoán nhanh các nhận định Đúng hoặc Sai chuẩn kiến thức 2026–2027 để tích lũy combo!</p>
+            <div class="round-meta">
+              <span>⚡ Phản xạ nhanh</span>
+              <span>🎯 8 câu Đúng/Sai</span>
+            </div>
+            <button class="btn-primary btn-start-round" data-mode="truefalse" type="button">Bắt đầu Vòng 5</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ACTIVE GAME ARENA -->
+    <section id="viewGame" class="view">
+      <div class="game-hud">
+        <button class="btn-back" id="btnQuitGame" type="button">✕ Thoát vòng</button>
+        <div class="hud-center">
+          <div class="hud-title" id="hudTitle">Vòng 1: Cặp Đôi Hoàn Hảo</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-pill hud-hearts" id="hudHearts" title="Số lượt còn lại">❤️❤️❤️</div>
+          <div class="hud-pill hud-timer" id="hudTimer">⏱️ 00:00</div>
+          <div class="hud-pill hud-score">🏆 <span id="hudScore">0</span></div>
+        </div>
+      </div>
+
+      <div class="arena-card" id="arenaCard">
+        <!-- Dynamic game content injected by app.js -->
+      </div>
+    </section>
+
+    <!-- VIEW 4: RESULT SUMMARY -->
+    <section id="viewResult" class="view">
+      <div class="result-card">
+        <div class="result-medal" id="resultMedal">🥇</div>
+        <h2 id="resultTitle">Xuất sắc!</h2>
+        <p class="result-subtitle" id="resultSubtitle">Em đã hoàn thành vòng thi.</p>
+
+        <div class="result-stats">
+          <div class="r-stat">
+            <span class="r-label">Điểm số</span>
+            <strong class="r-value" id="resScore">100</strong>
+          </div>
+          <div class="r-stat">
+            <span class="r-label">Thời gian</span>
+            <strong class="r-value" id="resTime">00:45</strong>
+          </div>
+          <div class="r-stat">
+            <span class="r-label">Sao thưởng</span>
+            <strong class="r-value" id="resStars">+3 ⭐</strong>
+          </div>
+        </div>
+
+        <div class="result-review" id="resultReview"></div>
+
+        <div class="result-actions">
+          <button class="btn-secondary" id="btnReplay" type="button">🔄 Thi lại vòng này</button>
+          <button class="btn-primary" id="btnNextRound" type="button">Chọn vòng khác →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Nội dung chuẩn Chương trình Giáo dục Phổ thông 2018 (áp dụng năm học 2026–2027 cho Lớp 1–5) •
+      Phát âm Tiếng Anh hỗ trợ Web Speech API.
+    </p>
+  </footer>
+
+  <!-- Data Modules (Loaded in order for offline file:// compatibility) -->
+  <script src="data/curriculum.js"></script>
+  <script src="data/math.js"></script>
+  <script src="data/vietnamese.js"></script>
+  <script src="data/english.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
