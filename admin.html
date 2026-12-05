@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Theo Dõi Riêng (Admin) | Đấu Trường Lớp 1</title>
+  <link rel="stylesheet" href="styles.css?v=20261206" />
+  <style>
+    .admin-table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-weight: 900; color: #334155; }
+    .badge-on { background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 0.82rem; white-space: nowrap; }
+    .badge-off { background: #f1f5f9; color: #64748b; padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 0.82rem; white-space: nowrap; }
+    .admin-form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .admin-input { flex: 1; min-width: 220px; padding: 10px 14px; border: 2px solid var(--border); border-radius: 10px; font-family: inherit; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">🛡️</span>
+        <div class="brand-text">
+          <span class="brand-title">Bảng Theo Dõi Riêng (Admin)</span>
+          <span class="brand-sub">Xem người đang Online, Thiết bị, IP &amp; Lịch sử làm bài</span>
+        </div>
+      </div>
+      <div class="topbar-stats">
+        <span class="stat-pill" id="adminSyncState">⏱️ Chưa kết nối</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="panel">
+      <div class="panel-header">
+        <h2>1. Kết nối Google Sheets của bạn</h2>
+        <span class="panel-hint">Tự động làm mới mỗi 10 giây</span>
+      </div>
+      <div class="admin-form">
+        <input class="admin-input" id="scriptUrlInput" type="url" placeholder="Dán link Web App Google Apps Script (https://script.google.com/macros/s/.../exec)" />
+        <input class="admin-input" id="adminPassInput" type="password" placeholder="Mật khẩu (mặc định: 123456)" style="max-width:220px;" />
+        <button class="btn-primary" id="btnConnectAdmin" type="button">Kết nối &amp; Xem</button>
+      </div>
+      <p id="adminMsg" style="font-weight:700; color:#52637a; font-size:0.9rem;"></p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>2. Người dùng &amp; Trạng thái Trực tuyến / Đã thoát</h2>
+        <span class="panel-hint" id="onlineCountLabel">0 đang Online</span>
+      </div>
+      <div class="admin-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Trạng thái</th>
+              <th>Tên / Mã máy</th>
+              <th>Thiết bị</th>
+              <th>IP mạng</th>
+              <th>Hoạt động</th>
+              <th>Lần cuối thấy</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody">
+            <tr><td colspan="6" style="color:#64748b;">Chưa có dữ liệu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2>3. Lịch sử làm bài gần đây (50 lượt mới nhất)</h2>
+      </div>
+      <div class="admin-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Thời gian</th>
+              <th>Tên / Mã máy</th>
+              <th>Thiết bị</th>
+              <th>IP mạng</th>
+              <th>Bài học</th>
+              <th>Điểm</th>
+              <th>Làm trong</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr><td colspan="7" style="color:#64748b;">Chưa có dữ liệu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const urlInput = document.getElementById("scriptUrlInput");
+      const passInput = document.getElementById("adminPassInput");
+      const btnConnect = document.getElementById("btnConnectAdmin");
+      const msg = document.getElementById("adminMsg");
+      const syncState = document.getElementById("adminSyncState");
+      const usersBody = document.getElementById("usersBody");
+      const historyBody = document.getElementById("historyBody");
+      const onlineCountLabel = document.getElementById("onlineCountLabel");
+
+      try {
+        urlInput.value = localStorage.getItem("dtth_admin_url") || "";
+        passInput.value = localStorage.getItem("dtth_admin_pass") || "123456";
+      } catch (_) {}
+
+      let timerId = null;
+
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      async function fetchDashboard() {
+        const base = urlInput.value.trim();
+        const key = passInput.value.trim();
+        if (!base) return;
+        try {
+          syncState.textContent = "🔄 Đang tải...";
+          const sep = base.includes("?") ? "&" : "?";
+          const res = await fetch(`${base}${sep}key=${encodeURIComponent(key)}`);
+          const data = await res.json();
+          if (!data.ok) {
+            msg.style.color = "#dc2626";
+            msg.textContent = "❌ " + (data.error || "Không thể kết nối!");
+            syncState.textContent = "⚠️ Lỗi";
+            return;
+          }
+
+          msg.style.color = "#16a34a";
+          msg.textContent = "✅ Đã kết nối Google Sheets! Tự động cập nhật mỗi 10 giây.";
+          syncState.textContent = "🟢 Đã kết nối";
+
+          const onlineCount = (data.users || []).filter((u) => u.online).length;
+          onlineCountLabel.textContent = `${onlineCount} đang Online / ${(data.users || []).length} thiết bị`;
+
+          usersBody.innerHTML =
+            (data.users || []).length === 0
+              ? '<tr><td colspan="6">Chưa có người truy cập nào.</td></tr>'
+              : data.users
+                  .map(
+                    (u) => `
+                <tr>
+                  <td>${u.online ? '<span class="badge-on">🟢 Đang Online</span>' : '<span class="badge-off">⚫ Đã thoát</span>'}</td>
+                  <td><strong>${esc(u.userName)}</strong><br><small style="color:#64748b">${esc(u.deviceId)}</small></td>
+                  <td>${esc(u.device)}</td>
+                  <td><code>${esc(u.ip)}</code></td>
+                  <td>${esc(u.activity)}</td>
+                  <td>${esc(u.lastSeenText)}</td>
+                </tr>`
+                  )
+                  .join("");
+
+          historyBody.innerHTML =
+            (data.history || []).length === 0
+              ? '<tr><td colspan="7">Chưa có lịch sử làm bài.</td></tr>'
+              : data.history
+                  .map(
+                    (h) => `
+                <tr>
+                  <td>${esc(h.time)}</td>
+                  <td><strong>${esc(h.userName)}</strong></td>
+                  <td>${esc(h.device)}</td>
+                  <td><code>${esc(h.ip)}</code></td>
+                  <td>${esc(h.stage)} • ${esc(h.subject)} • ${esc(h.mode)}</td>
+                  <td><strong>${esc(h.score)}</strong></td>
+                  <td>${esc(h.duration)}</td>
+                </tr>`
+                  )
+                  .join("");
+        } catch (err) {
+          syncState.textContent = "⚠️ Mất kết nối";
+          msg.style.color = "#dc2626";
+          msg.textContent = "❌ Không tải được dữ liệu. Kiểm tra lại Link Web App đã Deploy quyền 'Anyone' chưa nhé!";
+        }
+      }
+
+      btnConnect.addEventListener("click", () => {
+        try {
+          localStorage.setItem("dtth_admin_url", urlInput.value.trim());
+          localStorage.setItem("dtth_admin_pass", passInput.value.trim());
+        } catch (_) {}
+        if (timerId) clearInterval(timerId);
+        fetchDashboard();
+        timerId = setInterval(fetchDashboard, 10000);
+      });
+
+      if (urlInput.value.trim()) {
+        fetchDashboard();
+        timerId = setInterval(fetchDashboard, 10000);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1337,6 +1337,16 @@
     renderGradeTopics();
     sfxWin();
 
+    if (typeof reportHistoryToSheet === "function") {
+      reportHistoryToSheet({
+        stage: state.stage,
+        subject: SUBJECT_NAMES[state.subject] || state.subject,
+        mode: MODE_TITLES[state.mode] || state.mode,
+        score: finalScore,
+        elapsedText: formatTime(g.elapsed)
+      });
+    }
+
     els.resultMedal.textContent = medal;
     els.resultTitle.textContent = title;
     els.resultSubtitle.textContent = `Chặng ${state.stage} • ${SUBJECT_NAMES[state.subject]} • ${MODE_TITLES[state.mode]}`;
@@ -1367,22 +1377,22 @@
 
     showView(els.viewResult);
 
-    // Tự động nhảy sang Game Thưởng 15–20s khi đủ 8 sao & chức năng đang BẬT
+    // Tự động nhảy sang Game Thưởng 10–15s khi đủ 8 sao & chức năng đang BẬT
     if (state.miniGameEnabled && state.totalStars >= 8 && window.MINI_GAMES) {
-      let rewardDur = 15;
-      let speedNote = "⏱️ Trên 9 phút → Thưởng 15 giây chơi!";
+      let rewardDur = 10;
+      let speedNote = "⏱️ Trên 9 phút → Thưởng 10 giây chơi!";
       if (state.starAccumSec <= 420) {
-        rewardDur = 20;
-        speedNote = "⚡ Dưới 7 phút → Thưởng 20 giây (Nối Điểm Màu)!";
+        rewardDur = 15;
+        speedNote = "⚡ Dưới 7 phút → Thưởng 15 giây (Nối Điểm Màu)!";
       } else if (state.starAccumSec <= 540) {
-        rewardDur = 18;
-        speedNote = "🌟 Từ 7–9 phút → Thưởng 18 giây chơi!";
+        rewardDur = 13;
+        speedNote = "🌟 Từ 7–9 phút → Thưởng 13 giây chơi!";
       }
 
       state.totalStars -= 8;
       state.starAccumSec = 0;
       let nextGame;
-      if (rewardDur === 20) {
+      if (rewardDur === 15) {
         nextGame = "flow";
       } else {
         nextGame = state.lastMiniType === "catch" ? "mole" : "catch";
@@ -1589,6 +1599,16 @@
     }
   }
 
+  function returnFromMiniGame() {
+    renderGradeTopics();
+    if (state.subject === "speaking") {
+      showView(els.viewHome);
+    } else {
+      renderRoundCardsState();
+      showView(els.viewRounds);
+    }
+  }
+
   function launchAutoMiniGame(gameType, durationSec, bannerText) {
     if (!window.MINI_GAMES || !miniGameArena) return;
     if (miniBonusBanner) miniBonusBanner.textContent = bannerText;
@@ -1604,10 +1624,7 @@
         saveStats();
         return state.miniBest[key];
       },
-      onBackHome: () => {
-        renderGradeTopics();
-        showView(els.viewHome);
-      }
+      onBackHome: returnFromMiniGame
     };
 
     if (gameType === "catch") {
@@ -1632,9 +1649,97 @@
     btnBackFromMini.addEventListener("click", () => {
       sfxClick();
       if (window.MINI_GAMES) window.MINI_GAMES.stopActiveMiniGame();
-      renderGradeTopics();
-      showView(els.viewHome);
+      returnFromMiniGame();
     });
+  }
+
+  // ==========================================
+  // GOOGLE SHEETS TRACKER (Nhịp tim 30s + Lịch sử + Thiết bị + IP)
+  // Dán link Web App Google Apps Script vào dấu ngoặc kép bên dưới:
+  // ==========================================
+  const TRACKER_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzcNO9VmHymCXaFmKmY7_4aTR8t9rKsZMfXQI7Xi9blogY5IyHIW-paYIZTgcNLdVcBMw/exec";
+
+  function getDeviceId() {
+    try {
+      let id = localStorage.getItem("dtth_device_id");
+      if (!id) {
+        id = "DEV-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+        localStorage.setItem("dtth_device_id", id);
+      }
+      return id;
+    } catch (_) {
+      return "DEV-TEMP";
+    }
+  }
+
+  function detectDeviceName() {
+    const ua = navigator.userAgent || "";
+    if (/iPhone/i.test(ua)) return "iPhone (Safari/Web)";
+    if (/iPad/i.test(ua)) return "iPad";
+    if (/Android/i.test(ua)) return "Điện thoại Android";
+    if (/Windows/i.test(ua)) return "Máy tính Windows";
+    if (/Mac/i.test(ua)) return "Máy tính Mac";
+    return "Trình duyệt Web";
+  }
+
+  let cachedPublicIp = "Đang lấy...";
+  if (TRACKER_SCRIPT_URL) {
+    fetch("https://api.ipify.org?format=json")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d && d.ip) cachedPublicIp = d.ip;
+      })
+      .catch(() => {
+        cachedPublicIp = "Không rõ / Offline";
+      });
+  }
+
+  function postToTracker(payload) {
+    if (!TRACKER_SCRIPT_URL) return;
+    try {
+      fetch(TRACKER_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  function sendHeartbeat() {
+    if (!TRACKER_SCRIPT_URL) return;
+    const curActivity = state.game
+      ? `Đang làm Chặng ${state.stage} (${SUBJECT_NAMES[state.subject]})`
+      : `Đang ở Trang chủ (Chặng ${state.stage})`;
+    postToTracker({
+      action: "heartbeat",
+      deviceId: getDeviceId(),
+      userName: "Bé Lớp 1",
+      device: detectDeviceName(),
+      ip: cachedPublicIp,
+      activity: curActivity
+    });
+  }
+
+  function reportHistoryToSheet(info) {
+    if (!TRACKER_SCRIPT_URL) return;
+    postToTracker({
+      action: "history",
+      deviceId: getDeviceId(),
+      userName: "Bé Lớp 1",
+      device: detectDeviceName(),
+      ip: cachedPublicIp,
+      stage: info.stage,
+      subject: info.subject,
+      mode: info.mode,
+      score: info.score,
+      elapsedText: info.elapsedText
+    });
+  }
+
+  if (TRACKER_SCRIPT_URL) {
+    setTimeout(sendHeartbeat, 1500);
+    setInterval(sendHeartbeat, 30000);
   }
 
   // Init

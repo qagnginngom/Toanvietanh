@@ -124,7 +124,7 @@
       if (keys.left) player.x = Math.max(player.w / 2, player.x - 7);
       if (keys.right) player.x = Math.min(canvas.width - player.w / 2, player.x + 7);
 
-      const spawnRate = timeLeft <= 7 ? 15 : 22;
+      const spawnRate = timeLeft <= 5 ? 14 : 20;
       if (frame % spawnRate === 0) spawnItem();
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -281,7 +281,7 @@
       hole.classList.remove("hit", "boom", "whacked");
       hole.classList.add("up");
 
-      const stayMs = timeLeft <= 7 ? 720 : 980;
+      const stayMs = timeLeft <= 5 ? 680 : 900;
       setTimeout(() => {
         if (states[idx]) {
           states[idx] = null;
