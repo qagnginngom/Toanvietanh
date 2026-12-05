@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Đấu Trường Tiểu Học 2026–2027 | Violympic &amp; IOE</title>
+  <title>Đấu Trường Lớp 1 (2026–2027) | Violympic &amp; IOE</title>
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -22,12 +28,15 @@
       <button class="brand" id="btnHome" type="button" title="Về trang chủ">
         <span class="brand-badge">🏆</span>
         <div class="brand-text">
-          <span class="brand-title">Đấu Trường Tiểu Học</span>
-          <span class="brand-sub">Chuẩn GDPT 2018 • Năm học 2026–2027</span>
+          <span class="brand-title">Đấu Trường Lớp 1</span>
+          <span class="brand-sub">Chuẩn GDPT 2018 • Hành trình từ Tuần 1 đến Cuối năm</span>
         </div>
       </button>
 
       <div class="topbar-stats">
+        <button class="btn-install" id="btnInstallApp" type="button" title="Cài đặt thành ứng dụng trên điện thoại / máy tính">
+          📲 Cài App
+        </button>
         <div class="stat-pill stat-stars" title="Tổng số sao tích lũy">
           <span>⭐</span>
           <strong id="totalStars">0</strong>
@@ -48,43 +57,46 @@
     <section id="viewHome" class="view active">
       <div class="hero-card">
         <div class="hero-content">
-          <span class="hero-tag">📚 Chương trình Mới 2026–2027 (Lớp 1 → Lớp 5)</span>
-          <h1>Học mà chơi — Thi đấu như Violympic &amp; IOE!</h1>
+          <span class="hero-tag">🎒 Chuyên sâu Lớp 1 • Năm học 2026–2027 (GDPT 2018)</span>
+          <h1>Học mà chơi — Từ mới vào Lớp 1 đến Thi cuối năm!</h1>
           <p>
-            Chọn lớp và môn học để chinh phục 4 vòng thi đấu:
-            <strong>Cặp đôi hoàn hảo</strong>, <strong>Sắp xếp thông minh</strong>,
-            <strong>Vượt chướng ngại vật</strong> và <strong>Đỉnh núi trí tuệ</strong>.
+            Lộ trình chia sâu thành <strong>6 chặng</strong> theo sát từng tuần học trên lớp,
+            luyện 3 môn <strong>Toán – Tiếng Việt – Tiếng Anh</strong> theo phong cách <strong>Violympic &amp; IOE</strong>.
           </p>
         </div>
         <div class="hero-mascot" aria-hidden="true">🦁</div>
       </div>
 
-      <!-- Step 1: Select Grade -->
+      <!-- Step 1: Select Stage (6 stages of Grade 1) -->
       <div class="panel">
         <div class="panel-header">
-          <h2>1. Chọn Khối Lớp của em</h2>
-          <span class="panel-hint">Kiến thức bám sát SGK GDPT 2018</span>
+          <h2>1. Chọn Chặng Học Lớp 1 của bé</h2>
+          <span class="panel-hint">Đi từ Chặng 1 (mới vào lớp 1) → Chặng 6 (ôn thi cuối năm)</span>
         </div>
-        <div class="grade-grid" id="gradeGrid">
-          <button class="grade-btn active" data-grade="1" type="button">
-            <span class="grade-num">Lớp 1</span>
-            <span class="grade-desc">Làm quen &amp; Khám phá</span>
+        <div class="stage-grid" id="stageGrid">
+          <button class="grade-btn active" data-stage="1" type="button">
+            <span class="grade-num">Chặng 1 • Tuần 1–5</span>
+            <span class="grade-desc">Mới lên Lớp 1 (Số 0–5, Chữ cái)</span>
           </button>
-          <button class="grade-btn" data-grade="2" type="button">
-            <span class="grade-num">Lớp 2</span>
-            <span class="grade-desc">Vững vàng nền tảng</span>
+          <button class="grade-btn" data-stage="2" type="button">
+            <span class="grade-num">Chặng 2 • Tuần 6–10</span>
+            <span class="grade-desc">Giữa HK1 (Phạm vi 10, c/k, g/gh)</span>
           </button>
-          <button class="grade-btn" data-grade="3" type="button">
-            <span class="grade-num">Lớp 3</span>
-            <span class="grade-desc">Tăng tốc tư duy</span>
+          <button class="grade-btn" data-stage="3" type="button">
+            <span class="grade-num">Chặng 3 • Tuần 11–18</span>
+            <span class="grade-desc">Cuối HK1 (Trừ 10, Hình khối)</span>
           </button>
-          <button class="grade-btn" data-grade="4" type="button">
-            <span class="grade-num">Lớp 4</span>
-            <span class="grade-desc">Chinh phục thử thách</span>
+          <button class="grade-btn" data-stage="4" type="button">
+            <span class="grade-num">Chặng 4 • Tuần 19–24</span>
+            <span class="grade-desc">Đầu HK2 (Số đến 20, Vần khó)</span>
           </button>
-          <button class="grade-btn" data-grade="5" type="button">
-            <span class="grade-num">Lớp 5</span>
-            <span class="grade-desc">Bứt phá chuyển cấp</span>
+          <button class="grade-btn" data-stage="5" type="button">
+            <span class="grade-num">Chặng 5 • Tuần 25–30</span>
+            <span class="grade-desc">Giữa HK2 (Số đến 100, Đo cm)</span>
+          </button>
+          <button class="grade-btn" data-stage="6" type="button">
+            <span class="grade-num">Chặng 6 • Tuần 31–35</span>
+            <span class="grade-desc">Thi Cuối Lớp 1 (Đồng hồ, Tổng hợp)</span>
           </button>
         </div>
       </div>
@@ -102,6 +114,7 @@
               <div class="subject-badge">Violympic Toán</div>
               <h3>Môn Toán</h3>
               <p id="descMath">Số học, phép tính, hình học &amp; giải toán có lời văn.</p>
+              <div class="subject-progress-pill" id="progMath">Tiến độ: 0/5 vòng</div>
               <div class="subject-topics" id="topicsMath"></div>
             </div>
             <button class="btn-primary btn-subject" data-subject="math" type="button">
@@ -115,6 +128,7 @@
               <div class="subject-badge">Trạng Nguyên Tiếng Việt</div>
               <h3>Môn Tiếng Việt</h3>
               <p id="descViet">Chính tả, từ vựng, luyện từ và câu, cảm thụ văn học.</p>
+              <div class="subject-progress-pill" id="progViet">Tiến độ: 0/5 vòng</div>
               <div class="subject-topics" id="topicsViet"></div>
             </div>
             <button class="btn-primary btn-subject" data-subject="vietnamese" type="button">
@@ -128,10 +142,25 @@
               <div class="subject-badge">IOE Tiếng Anh</div>
               <h3>Môn Tiếng Anh</h3>
               <p id="descEng">Từ vựng, điền chữ cái, sắp xếp câu &amp; phát âm chuẩn.</p>
+              <div class="subject-progress-pill" id="progEng">Tiến độ: 0/5 vòng</div>
               <div class="subject-topics" id="topicsEng"></div>
             </div>
             <button class="btn-primary btn-subject" data-subject="english" type="button">
               Vào thi Tiếng Anh →
+            </button>
+          </article>
+
+          <article class="subject-card subject-speak" data-subject="speaking">
+            <div class="subject-icon">🎤</div>
+            <div class="subject-body">
+              <div class="subject-badge">Speaking Lớp 1</div>
+              <h3>Luyện Nói Tiếng Anh</h3>
+              <p id="descSpeak">Nghe mẫu, ghi âm giọng bé và chấm điểm phát âm đạt hay chưa.</p>
+              <div class="subject-progress-pill" id="progSpeak">Tiến độ: 0/1 chặng</div>
+              <div class="subject-topics" id="topicsSpeak"></div>
+            </div>
+            <button class="btn-primary btn-subject" data-subject="speaking" type="button">
+              Vào luyện nói 🎤 →
             </button>
           </article>
         </div>
@@ -148,7 +177,7 @@
       <div class="panel">
         <div class="panel-header">
           <h2>Chọn Vòng Thi (Mô phỏng Violympic &amp; IOE)</h2>
-          <span class="panel-hint">Mỗi lần thi lại sẽ bốc đề ngẫu nhiên mới!</span>
+          <span class="panel-hint" id="roundProgressSummary">Tiến độ: 0/5 vòng đã qua</span>
         </div>
 
         <div class="practice-mode-bar" id="practiceModeBar">
@@ -223,6 +252,15 @@
           </div>
         </div>
       </div>
+
+      <!-- Recent History Panel -->
+      <div class="panel" id="historyPanel">
+        <div class="panel-header">
+          <h2>📜 Lịch Sử Thi Đấu Gần Đây</h2>
+          <button class="btn-reset-link" id="btnResetProgress" type="button">🔄 Đặt lại tiến độ</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
     </section>
 
     <!-- VIEW 3: ACTIVE GAME ARENA -->
@@ -281,16 +319,33 @@
 
   <footer class="footer">
     <p>
-      Nội dung chuẩn Chương trình Giáo dục Phổ thông 2018 (áp dụng năm học 2026–2027 cho Lớp 1–5) •
+      Nội dung chuẩn Chương trình Giáo dục Phổ thông 2018 (áp dụng năm học 2026–2027 cho Lớp 1) •
       Phát âm Tiếng Anh hỗ trợ Web Speech API.
     </p>
   </footer>
 
+  <!-- Install App Guide Modal (iOS / Fallback) -->
+  <div class="modal-overlay" id="installModal" hidden>
+    <div class="modal-card">
+      <h3>📲 Cài đặt App Đấu Trường Lớp 1</h3>
+      <p id="installGuideText">
+        Để cài thành ứng dụng mở nhanh ngoài màn hình chính:
+      </p>
+      <ol class="install-steps">
+        <li><strong>Trên iPhone / iPad (Safari):</strong> Bấm nút <strong>Chia sẻ (⬆️)</strong> ở thanh dưới cùng → chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong> → bấm <strong>Thêm</strong>.</li>
+        <li><strong>Trên Android / Máy tính (Chrome, Edge):</strong> Bấm nút <strong>⋮ (Menu)</strong> ở góc trên → chọn <strong>"Cài đặt ứng dụng"</strong> hoặc <strong>"Thêm vào màn hình chính"</strong>.</li>
+      </ol>
+      <button class="btn-primary" id="btnCloseInstallModal" type="button" style="width:100%;">Đã hiểu!</button>
+    </div>
+  </div>
+
   <!-- Data Modules (Loaded in order for offline file:// compatibility) -->
   <script src="data/curriculum.js"></script>
   <script src="data/math.js"></script>
+  <script src="data/math_generator.js"></script>
   <script src="data/vietnamese.js"></script>
   <script src="data/english.js"></script>
+  <script src="data/speaking.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

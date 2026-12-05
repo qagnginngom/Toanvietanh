@@ -1,0 +1,19 @@
+{
+  "name": "Đấu Trường Lớp 1 (2026–2027)",
+  "short_name": "Lớp 1",
+  "description": "Web học tập Lớp 1 chuẩn GDPT 2018: Toán Violympic, Tiếng Việt, Tiếng Anh IOE và Luyện Nói.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#eef6ff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
