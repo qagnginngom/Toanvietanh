@@ -34,6 +34,9 @@
       </button>
 
       <div class="topbar-stats">
+        <button class="btn-game-toggle on" id="btnToggleMiniGame" type="button" title="Bật/Tắt chức năng tự động mở Game Thưởng khi đủ 8 sao">
+          🎮 Game: BẬT
+        </button>
         <button class="btn-install" id="btnInstallApp" type="button" title="Cài đặt thành ứng dụng trên điện thoại / máy tính">
           📲 Cài App
         </button>
@@ -315,6 +318,15 @@
         </div>
       </div>
     </section>
+
+    <!-- VIEW 5: AUTO MINI-GAME REWARD ARENA -->
+    <section id="viewMiniGame" class="view">
+      <div class="breadcrumb">
+        <button class="btn-back" id="btnBackFromMini" type="button">← Quay lại học bài</button>
+        <div class="current-selection-pill" id="miniBonusBanner">🎉 Đủ 8 ⭐! Thưởng Game 15–20 giây</div>
+      </div>
+      <div class="arena-card" id="miniGameArena"></div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -346,6 +358,7 @@
   <script src="data/vietnamese.js"></script>
   <script src="data/english.js"></script>
   <script src="data/speaking.js"></script>
+  <script src="minigames.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

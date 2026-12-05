@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Xem Thử Mini-Game Thưởng 60 Giây</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">🎮</span>
+        <div class="brand-text">
+          <span class="brand-title">Bản Xem Thử Mini-Game (60 Giây)</span>
+          <span class="brand-sub">Chơi thử độc lập trước khi quyết định đưa vào web chính</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="panel" id="demoMenu">
+      <div class="panel-header">
+        <h2>Chọn Game để chơi thử (60 giây)</h2>
+        <span class="panel-hint">Chế độ xem thử • Chơi miễn phí không cần sao</span>
+      </div>
+
+      <div class="rounds-grid">
+        <div class="round-card">
+          <div class="round-icon">🦁🌟</div>
+          <h3>Hứng Sao Rơi (60 giây)</h3>
+          <p>Kéo ngón tay / di chuyển chuột (hoặc bấm ⬅️ ➡️) để chú Sư Tử hứng ⭐ (+10đ), 💎 (+20đ) và né 💣 (-15đ)!</p>
+          <button class="btn-primary" id="btnDemoCatch" type="button">Chơi thử Hứng Sao Rơi</button>
+        </div>
+
+        <div class="round-card">
+          <div class="round-icon">🐹🔨</div>
+          <h3>Đập Chuột Chũi Siêu Tốc (15 giây)</h3>
+          <p>Chạm thật nhanh vào 🐹 (+10đ) hoặc chuột vàng 👑 (+25đ) khi thò đầu lên từ 9 cái hố, tránh chạm 💣 (-15đ)!</p>
+          <button class="btn-primary" id="btnDemoMole" type="button">Chơi thử Đập Chuột Chũi</button>
+        </div>
+
+        <div class="round-card round-card-wide">
+          <div class="round-icon">🎨✨</div>
+          <h3>Nối Điểm Màu (Flow Connect 4×4 – Mức thưởng 20 giây)</h3>
+          <p>Kéo nối các cặp chấm cùng màu sao cho các đường không cắt nhau!</p>
+          <button class="btn-primary" id="btnDemoFlow" type="button">Chơi thử Nối Điểm Màu (20s)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="arena-card" id="demoArena" hidden>
+      <div style="margin-bottom:12px;">
+        <button class="btn-back" id="btnBackDemo" type="button">← Chọn game khác</button>
+      </div>
+      <div id="demoGameMount"></div>
+    </div>
+  </main>
+
+  <script src="minigames.js"></script>
+  <script>
+    (function () {
+      const demoMenu = document.getElementById("demoMenu");
+      const demoArena = document.getElementById("demoArena");
+      const mount = document.getElementById("demoGameMount");
+      const best = { catch: 0, mole: 0, flow: 0 };
+
+      const hooks = {
+        sfxCorrect: () => {},
+        sfxWrong: () => {},
+        sfxWin: () => {},
+        onFinish: (key, sc) => {
+          best[key] = Math.max(best[key], sc);
+          return best[key];
+        },
+        onBackHome: () => {
+          window.MINI_GAMES.stopActiveMiniGame();
+          demoArena.hidden = true;
+          demoMenu.hidden = false;
+        }
+      };
+
+      document.getElementById("btnDemoCatch").addEventListener("click", () => {
+        demoMenu.hidden = true;
+        demoArena.hidden = false;
+        window.MINI_GAMES.startCatchStars(mount, hooks);
+      });
+
+      document.getElementById("btnDemoMole").addEventListener("click", () => {
+        demoMenu.hidden = true;
+        demoArena.hidden = false;
+        window.MINI_GAMES.startWhackAMole(mount, hooks);
+      });
+
+      document.getElementById("btnDemoFlow").addEventListener("click", () => {
+        demoMenu.hidden = true;
+        demoArena.hidden = false;
+        window.MINI_GAMES.startFlowConnect(mount, { ...hooks, duration: 20 });
+      });
+
+      document.getElementById("btnBackDemo").addEventListener("click", hooks.onBackHome);
+    })();
+  </script>
+</body>
+</html>

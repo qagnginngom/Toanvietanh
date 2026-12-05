@@ -11,7 +11,8 @@ const ASSETS = [
   "./data/math_generator.js",
   "./data/vietnamese.js",
   "./data/english.js",
-  "./data/speaking.js"
+  "./data/speaking.js",
+  "./minigames.js"
 ];
 
 self.addEventListener("install", (event) => {

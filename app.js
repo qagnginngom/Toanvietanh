@@ -26,8 +26,12 @@
     mode: "matching",
     practiceMode: "exam",
     soundOn: true,
+    miniGameEnabled: true,
     totalStars: 0,
     bestStreak: 0,
+    starAccumSec: 0,
+    lastMiniType: "mole",
+    miniBest: { catch: 0, mole: 0, flow: 0 },
     progress: {},
     history: [],
     game: null
@@ -40,6 +44,12 @@
       if (typeof saved.totalStars === "number") state.totalStars = saved.totalStars;
       if (typeof saved.bestStreak === "number") state.bestStreak = saved.bestStreak;
       if (typeof saved.soundOn === "boolean") state.soundOn = saved.soundOn;
+      if (typeof saved.miniGameEnabled === "boolean") state.miniGameEnabled = saved.miniGameEnabled;
+      if (typeof saved.starAccumSec === "number") state.starAccumSec = saved.starAccumSec;
+      if (typeof saved.lastMiniType === "string") state.lastMiniType = saved.lastMiniType;
+      if (saved.miniBest && typeof saved.miniBest === "object") {
+        state.miniBest = { ...state.miniBest, ...saved.miniBest };
+      }
 
       const prog = JSON.parse(localStorage.getItem("dtth_progress_v1") || "{}");
       if (prog && typeof prog === "object") state.progress = prog;
@@ -58,7 +68,11 @@
         JSON.stringify({
           totalStars: state.totalStars,
           bestStreak: state.bestStreak,
-          soundOn: state.soundOn
+          soundOn: state.soundOn,
+          miniGameEnabled: state.miniGameEnabled,
+          starAccumSec: state.starAccumSec,
+          lastMiniType: state.lastMiniType,
+          miniBest: state.miniBest
         })
       );
       localStorage.setItem("dtth_progress_v1", JSON.stringify(state.progress));
@@ -132,6 +146,8 @@
     viewRounds: document.getElementById("viewRounds"),
     viewGame: document.getElementById("viewGame"),
     viewResult: document.getElementById("viewResult"),
+    viewMiniGame: document.getElementById("viewMiniGame"),
+    btnToggleMiniGame: document.getElementById("btnToggleMiniGame"),
     totalStars: document.getElementById("totalStars"),
     bestStreak: document.getElementById("bestStreak"),
     btnSound: document.getElementById("btnSound"),
@@ -177,9 +193,9 @@
   };
 
   function showView(viewEl) {
-    [els.viewHome, els.viewRounds, els.viewGame, els.viewResult].forEach((v) =>
-      v.classList.remove("active")
-    );
+    [els.viewHome, els.viewRounds, els.viewGame, els.viewResult, els.viewMiniGame].forEach((v) => {
+      if (v) v.classList.remove("active");
+    });
     viewEl.classList.add("active");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -188,6 +204,11 @@
     els.totalStars.textContent = state.totalStars;
     els.bestStreak.textContent = state.bestStreak;
     els.btnSound.textContent = state.soundOn ? "🔊" : "🔇";
+    if (els.btnToggleMiniGame) {
+      els.btnToggleMiniGame.classList.toggle("on", state.miniGameEnabled);
+      els.btnToggleMiniGame.classList.toggle("off", !state.miniGameEnabled);
+      els.btnToggleMiniGame.textContent = state.miniGameEnabled ? "🎮 Game: BẬT" : "🎮 Game: TẮT";
+    }
   }
 
   function renderGradeTopics() {
@@ -1279,7 +1300,12 @@
       title = "Hoàn thành vòng thi!";
     }
 
-    state.totalStars += starsEarned;
+    const speedBonus = finalScore >= 80 && g.elapsed < 240 ? 1 : 0;
+    const totalEarned = starsEarned + speedBonus;
+    state.totalStars += totalEarned;
+    if (totalEarned > 0) {
+      state.starAccumSec += g.elapsed;
+    }
 
     // Save per-round progress (completed when score >= 60)
     const pKey = getProgressKey(state.stage, state.subject, state.mode);
@@ -1315,7 +1341,9 @@
     els.resultSubtitle.textContent = `Chặng ${state.stage} • ${SUBJECT_NAMES[state.subject]} • ${MODE_TITLES[state.mode]}`;
     els.resScore.textContent = `${finalScore}/100`;
     els.resTime.textContent = formatTime(g.elapsed);
-    els.resStars.textContent = `+${starsEarned} ⭐`;
+    els.resStars.textContent = speedBonus
+      ? `+${totalEarned} ⭐ (gồm +1⚡)`
+      : `+${totalEarned} ⭐`;
 
     if (g.mistakes.length > 0) {
       els.resultReview.innerHTML =
@@ -1337,6 +1365,43 @@
     }
 
     showView(els.viewResult);
+
+    // Tự động nhảy sang Game Thưởng 15–20s khi đủ 8 sao & chức năng đang BẬT
+    if (state.miniGameEnabled && state.totalStars >= 8 && window.MINI_GAMES) {
+      let rewardDur = 15;
+      let speedNote = "⏱️ Trên 9 phút → Thưởng 15 giây chơi!";
+      if (state.starAccumSec <= 420) {
+        rewardDur = 20;
+        speedNote = "⚡ Dưới 7 phút → Thưởng 20 giây (Nối Điểm Màu)!";
+      } else if (state.starAccumSec <= 540) {
+        rewardDur = 18;
+        speedNote = "🌟 Từ 7–9 phút → Thưởng 18 giây chơi!";
+      }
+
+      state.totalStars -= 8;
+      state.starAccumSec = 0;
+      let nextGame;
+      if (rewardDur === 20) {
+        nextGame = "flow";
+      } else {
+        nextGame = state.lastMiniType === "catch" ? "mole" : "catch";
+        state.lastMiniType = nextGame;
+      }
+      saveStats();
+      updateHeaderStats();
+
+      const autoNote = document.createElement("div");
+      autoNote.className = "feedback-banner ok";
+      autoNote.style.marginTop = "12px";
+      autoNote.style.justifyContent = "center";
+      autoNote.innerHTML = `🎮 Đủ 8 ⭐ rồi! Tự động mở Game Thưởng (${rewardDur}s) ngay sau 2 giây...`;
+      els.resultReview.prepend(autoNote);
+
+      autoJumpTimerId = setTimeout(() => {
+        autoJumpTimerId = null;
+        launchAutoMiniGame(nextGame, rewardDur, speedNote);
+      }, 1800);
+    }
   }
 
   function escapeHtml(str) {
@@ -1387,8 +1452,10 @@
   }
 
   els.btnHome.addEventListener("click", () => {
+    clearAutoJump();
     stopTimer();
     releaseMicStream();
+    if (window.MINI_GAMES) window.MINI_GAMES.stopActiveMiniGame();
     renderGradeTopics();
     showView(els.viewHome);
   });
@@ -1412,6 +1479,7 @@
   });
 
   els.btnReplay.addEventListener("click", () => {
+    clearAutoJump();
     sfxClick();
     if (state.subject === "speaking") {
       startSpeaking();
@@ -1421,6 +1489,7 @@
   });
 
   els.btnNextRound.addEventListener("click", () => {
+    clearAutoJump();
     sfxClick();
     if (state.subject === "speaking") {
       renderGradeTopics();
@@ -1505,6 +1574,67 @@
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
+  // Auto Mini-Game Reward (15-20s) + Toggle ON/OFF
+  let autoJumpTimerId = null;
+  const miniBonusBanner = document.getElementById("miniBonusBanner");
+  const miniGameArena = document.getElementById("miniGameArena");
+  const btnBackFromMini = document.getElementById("btnBackFromMini");
+
+  function clearAutoJump() {
+    if (autoJumpTimerId) {
+      clearTimeout(autoJumpTimerId);
+      autoJumpTimerId = null;
+    }
+  }
+
+  function launchAutoMiniGame(gameType, durationSec, bannerText) {
+    if (!window.MINI_GAMES || !miniGameArena) return;
+    if (miniBonusBanner) miniBonusBanner.textContent = bannerText;
+    showView(els.viewMiniGame);
+
+    const hooks = {
+      duration: durationSec,
+      sfxCorrect,
+      sfxWrong,
+      sfxWin,
+      onFinish: (key, sc) => {
+        state.miniBest[key] = Math.max(state.miniBest[key] || 0, sc);
+        saveStats();
+        return state.miniBest[key];
+      },
+      onBackHome: () => {
+        renderGradeTopics();
+        showView(els.viewHome);
+      }
+    };
+
+    if (gameType === "catch") {
+      window.MINI_GAMES.startCatchStars(miniGameArena, hooks);
+    } else if (gameType === "flow") {
+      window.MINI_GAMES.startFlowConnect(miniGameArena, hooks);
+    } else {
+      window.MINI_GAMES.startWhackAMole(miniGameArena, hooks);
+    }
+  }
+
+  if (els.btnToggleMiniGame) {
+    els.btnToggleMiniGame.addEventListener("click", () => {
+      sfxClick();
+      state.miniGameEnabled = !state.miniGameEnabled;
+      saveStats();
+      updateHeaderStats();
+    });
+  }
+
+  if (btnBackFromMini) {
+    btnBackFromMini.addEventListener("click", () => {
+      sfxClick();
+      if (window.MINI_GAMES) window.MINI_GAMES.stopActiveMiniGame();
+      renderGradeTopics();
+      showView(els.viewHome);
+    });
   }
 
   // Init
