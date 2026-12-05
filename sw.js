@@ -1,4 +1,4 @@
-const CACHE_NAME = "lop1-arena-v1";
+const CACHE_NAME = "lop1-arena-v2";
 const ASSETS = [
   "./",
   "./index.html",
