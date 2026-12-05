@@ -353,6 +353,7 @@
     return `${m}:${s}`;
   }
 
+  let autoJumpTimerId = null;
   let persistentMicStream = null;
   function releaseMicStream() {
     if (persistentMicStream) {
@@ -1577,7 +1578,6 @@
   }
 
   // Auto Mini-Game Reward (15-20s) + Toggle ON/OFF
-  let autoJumpTimerId = null;
   const miniBonusBanner = document.getElementById("miniBonusBanner");
   const miniGameArena = document.getElementById("miniGameArena");
   const btnBackFromMini = document.getElementById("btnBackFromMini");
